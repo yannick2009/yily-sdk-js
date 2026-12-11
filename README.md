@@ -12,7 +12,7 @@ It is written in TypeScript and ships both ESM and CommonJS builds with bundled 
 ## Installation
 
 ```bash
-npm install yily
+npm install yily-sdk-js
 ```
 
 The package also works with `pnpm`, `yarn`, Bun, Deno (with `npm:` specifiers) and modern browsers.
@@ -41,7 +41,7 @@ File and module names follow the language's conventions; the responsibilities ab
 ### TypeScript
 
 ```ts
-import { Client } from 'yily';
+import { Client } from 'yily-sdk-js';
 
 const client = new Client({
   baseURL: 'http://localhost:16529',
@@ -71,7 +71,7 @@ const legacyKey = await client.getVersion('API_KEY', 1);
 ### JavaScript (ESM)
 
 ```js
-import { Client } from 'yily';
+import { Client } from 'yily-sdk-js';
 
 const client = new Client({
   baseURL: 'http://localhost:16529',
@@ -94,7 +94,7 @@ const allVars = await client.getAll();
 ### JavaScript (CommonJS)
 
 ```js
-const { Client } = require('yily');
+const { Client } = require('yily-sdk-js');
 
 const client = new Client({
   baseURL: 'http://localhost:16529',
@@ -235,7 +235,7 @@ The client timeout and the caller signal are combined: whichever fires first abo
 All SDK errors extend `YilyError` and carry a stable `code`:
 
 ```ts
-import { APIError, YilyError, YilyErrorCode } from 'yily';
+import { APIError, YilyError, YilyErrorCode } from 'yily-sdk-js';
 
 try {
   await client.get('API_KEY');

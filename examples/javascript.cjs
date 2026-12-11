@@ -1,6 +1,6 @@
 'use strict';
 
-const { Client, YilyError } = require('yily');
+const { Client, YilyError } = require('yily-sdk-js');
 
 async function main() {
   const token = process.env.YILY_TOKEN;

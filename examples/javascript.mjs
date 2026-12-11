@@ -1,4 +1,4 @@
-import { Client, YilyError } from 'yily';
+import { Client, YilyError } from 'yily-sdk-js';
 
 const token = process.env.YILY_TOKEN;
 if (token === undefined || token === '') {

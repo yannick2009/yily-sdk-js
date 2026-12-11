@@ -1,6 +1,6 @@
 {
-  "name": "yily",
-  "version": "0.1.0",
+  "name": "yily-sdk-js",
+  "version": "0.1.1",
   "description": "TypeScript and JavaScript SDK for reading configuration variables and secrets from Yily",
   "license": "MIT",
   "author": "Yannick KOUAKOU",

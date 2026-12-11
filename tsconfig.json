@@ -21,7 +21,7 @@
     "sourceMap": true,
     "noEmit": true,
     "paths": {
-      "yily": ["./src/index.js"]
+      "yily-sdk-js": ["./src/index.js"]
     }
   },
   "include": [
