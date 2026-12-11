@@ -12,17 +12,36 @@ It is written in TypeScript and ships both ESM and CommonJS builds with bundled 
 ## Installation
 
 ```bash
-npm install yily-sdk-js
+npm install yily
 ```
 
 The package also works with `pnpm`, `yarn`, Bun, Deno (with `npm:` specifiers) and modern browsers.
+
+## Project structure
+
+The package is organized around the following components:
+
+| Path | Responsibility |
+| --- | --- |
+| `src/client.ts` | `Client` type, public retrieval methods, and HTTP internals. |
+| `src/config.ts` | Client configuration, base-URL validation, and defaults. |
+| `src/schema.ts` | Schema inspection and value decoding used by `load`. |
+| `src/duration.ts` | Duration parsing for the `duration` field type. |
+| `src/errors.ts` | SDK error definitions. |
+| `src/utils.ts` | Variable-name and base-URL normalization. |
+| `src/constants.ts` | Shared constants and defaults. |
+| `src/index.ts` | Public exports. |
+| `test/` | Unit tests and fetch helpers. |
+| `examples/` | TypeScript, ESM, and CommonJS usage examples. |
+
+File and module names follow the language's conventions; the responsibilities above remain identifiable.
 
 ## Quickstart
 
 ### TypeScript
 
 ```ts
-import { Client } from 'yily-sdk-js';
+import { Client } from 'yily';
 
 const client = new Client({
   baseURL: 'http://localhost:16529',
@@ -52,7 +71,7 @@ const legacyKey = await client.getVersion('API_KEY', 1);
 ### JavaScript (ESM)
 
 ```js
-import { Client } from 'yily-sdk-js';
+import { Client } from 'yily';
 
 const client = new Client({
   baseURL: 'http://localhost:16529',
@@ -75,7 +94,7 @@ const allVars = await client.getAll();
 ### JavaScript (CommonJS)
 
 ```js
-const { Client } = require('yily-sdk-js');
+const { Client } = require('yily');
 
 const client = new Client({
   baseURL: 'http://localhost:16529',
@@ -99,10 +118,19 @@ Use HTTPS for deployed applications. The HTTP URL in the examples is intended fo
 | `baseURL` | `string` | yes | Root URL of the Yily instance. Must be an absolute HTTP or HTTPS URL without credentials, query string or fragment. A trailing `/api/v1` is accepted and normalized. |
 | `environmentID` | `string` | yes | Environment identifier (`ENV…`) to read from. |
 | `token` | `string` | yes | Read-scoped PAT prefixed with `yily_`. |
-| `timeout` | `number` | no | Per-request timeout in **milliseconds**. Defaults to `5000`. Zero or negative values also select the default. |
-| `fetch` | `typeof fetch` | no | Custom fetch implementation. Defaults to `globalThis.fetch`. |
+| `timeout` | `number` | no | Per-request timeout in **milliseconds**. Defaults to `5000`. Zero or negative values also select the default. Enforced by the SDK with an `AbortSignal`, including when a custom `fetch` is used. |
+| `fetch` | `typeof fetch` | no | Custom fetch implementation. Defaults to `globalThis.fetch`. Must honor `init.signal`. |
 
 Constructor validation happens eagerly and throws a `YilyError` with a configuration error code.
+
+### Custom `fetch`
+
+`fetch` is caller-supplied code. It receives the PAT in the request headers and the retrieved values in the responses, so it must be trusted like the application itself. When supplying a custom implementation:
+
+- honor `init.signal` so the configured timeout and caller cancellation take effect;
+- do not log, cache, or persist the PAT or retrieved values.
+
+The SDK still validates `baseURL` and sets the `Authorization` header itself. `fetch` is never required when the runtime provides a global `fetch`.
 
 ## Loading typed configuration
 
@@ -200,14 +228,14 @@ setTimeout(() => controller.abort(), 1000);
 const value = await client.get('API_KEY', { signal: controller.signal });
 ```
 
-The client timeout and the caller signal are combined: whichever fires first aborts the request, which then rejects with `REQUEST_FAILED`.
+The client timeout and the caller signal are combined: whichever fires first aborts the request, which then rejects with `REQUEST_FAILED`. The timeout is enforced by passing an `AbortSignal` to `fetch`, including when a custom `fetch` is used, so a custom implementation must honor `init.signal`.
 
 ## Error handling
 
 All SDK errors extend `YilyError` and carry a stable `code`:
 
 ```ts
-import { APIError, YilyError, YilyErrorCode } from 'yily-sdk-js';
+import { APIError, YilyError, YilyErrorCode } from 'yily';
 
 try {
   await client.get('API_KEY');

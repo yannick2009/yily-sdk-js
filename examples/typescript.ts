@@ -1,4 +1,4 @@
-import { Client, YilyError } from 'yily-sdk-js';
+import { Client, YilyError } from 'yily';
 
 async function main(): Promise<void> {
   const token = process.env.YILY_TOKEN;

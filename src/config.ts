@@ -15,13 +15,16 @@ export interface Config {
 
   /**
    * Per-request timeout in milliseconds. Defaults to 5000; a zero or negative
-   * value also selects the default.
+   * value also selects the default. The timeout is enforced by the SDK with an
+   * `AbortSignal` passed to `fetch`, including when a custom `fetch` is used.
    */
   timeout?: number;
 
   /**
    * Optional fetch implementation, for tests or runtimes without a global
-   * `fetch`. Defaults to `globalThis.fetch`.
+   * `fetch`. Defaults to `globalThis.fetch`. The implementation must honor
+   * `init.signal` so the configured timeout and caller cancellation take
+   * effect.
    */
   fetch?: typeof fetch;
 }

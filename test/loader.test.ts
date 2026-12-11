@@ -102,6 +102,15 @@ describe('Client.load', () => {
     expect(requests).toHaveLength(0);
   });
 
+  it('accepts an existing variable with an empty value', async () => {
+    const { client, requests } = createClient([jsonResponse(envelope({ EMPTY: '' }))]);
+
+    const loaded = await client.load({ empty: 'EMPTY' });
+
+    expect(loaded).toEqual({ empty: '' });
+    expect(requests).toHaveLength(1);
+  });
+
   it('deduplicates selections of the same variable and version', async () => {
     const { client, requests } = createClient([jsonResponse(envelope({ SHARED: 'value' }))]);
 
